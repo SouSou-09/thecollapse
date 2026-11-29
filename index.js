@@ -1,6 +1,7 @@
 import { createBareServer } from "@nebula-services/bare-server-node";
 import wisp from "wisp-server-node";
 import express from "express";
+import compression from "compression";
 import { createServer, Agent as HttpAgent } from "node:http";
 import { Agent as HttpsAgent } from "node:https";
 import { uvPath } from "@titaniumnetwork-dev/ultraviolet";
@@ -66,6 +67,10 @@ app.use((req, res, next) => {
   // プロキシ機能の都合上、HSTS / CSP は強制しない（UV/Bare の動作を壊さないため）
   next();
 });
+
+// アプリ自身の配信物（UV 本体 380KB など、プロキシ先の各ページが読み込むスクリプト）を gzip 圧縮する。
+// プロキシ通信（/bare/）は server.on("request") で app より前に振り分けるので対象外。
+app.use(compression());
 
 // JSON ペイロードを 1MB に制限し、リクエスト爆撃による DoS を抑止
 app.use(express.json({ limit: "1mb" }));
@@ -223,6 +228,9 @@ app.get("/xr1/sw.js", (req, res) => {
   sendServiceWorker(res, xr1CustomPath + "sw.js", [
     getPatchedBundle,
     xr1CustomPath + "xr.config.js",
+    join(uvPath, "uv.client.js"),
+    join(uvPath, "uv.handler.js"),
+    xr1CustomPath + "sw-cache.js",
     join(uvPath, "uv.sw.js"),
     join(publicPath, "worksheets/adblock-rules.js"),
     join(publicPath, "worksheets/adblock-sw.js"),

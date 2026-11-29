@@ -21,6 +21,7 @@
     "@titaniumnetwork-dev/ultraviolet": "3.2.10",
     "@tomphttp/bare-server-node": "^2.0.1",
     "bgutils-js": "^4.0.3",
+    "compression": "1.8.1",
     "dotenv": "^16.3.1",
     "express": "^4.18.2",
     "jsdom": "^24.1.3",

@@ -8,6 +8,7 @@ importScripts('/worksheets/adblock-sw.js');
 importScripts('/xr1/yt-diag.js');
 importScripts('/xr1/yt-pot.js');
 importScripts('/xr1/yt-fallback.js');
+importScripts('/xr1/sw-cache.js');
 
 const xr = new UVServiceWorker();
 
@@ -174,6 +175,7 @@ xr.on('beforemod', async (event) => {
     if (resCtx.headers['set-cookie'] && resCtx.ultraviolet && resCtx.ultraviolet.cookie) {
       const uv = resCtx.ultraviolet;
       const rawSetCookie = resCtx.headers['set-cookie'];
+      try { self.TCSwCache.markNoStore(targetUrl.href); } catch (_) {}
       delete resCtx.headers['set-cookie'];
       // UV はページへ注入する document.cookie の初期値を「リクエスト前に読んだ Cookie」から作るため、
       // HTML 応答自身の Set-Cookie がそのページの document.cookie に入らない。注入用の直列化にも反映する。
@@ -438,7 +440,11 @@ async function handleRequest(event) {
     const ytDiag = self.TCYtDiag.begin(proxied.request, remote, potNote);
     let res = await self.TCAdblock.wrap(
       proxied,
-      () => xr.fetch(proxied),
+      async () => {
+        const cached = await self.TCSwCache.matchAsset(proxied.request, remote);
+        if (cached) return cached;
+        return self.TCSwCache.storeAsset(proxied.request, remote, await xr.fetch(proxied), (p) => event.waitUntil(p));
+      },
       { prefix: __uv$config.prefix, decodeUrl: __uv$config.decodeUrl }
     );
     if (ytDiag) { try { res = ytDiag(res) || res; } catch (e) {} }
@@ -456,6 +462,9 @@ async function handleRequest(event) {
     );
     return sanitizeFinalResponse(res, dest);
   }
+
+  const runtime = await self.TCSwCache.runtime(event.request);
+  if (runtime) return runtime;
 
   return await fetch(event.request);
 }
