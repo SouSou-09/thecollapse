@@ -448,7 +448,48 @@ function renderTabContent(tab) {
   }
 }
 
+// ======= Chrome風 ページ読み込みプログレスバー =======
+let _tcProgTimer = null;
+let _tcProgSafety = null;
+let _tcProgFade = null;
+function tcProgressStart() {
+  const bar = document.getElementById('tc-progress-bar');
+  const reloadBtn = document.getElementById('reload-btn');
+  if (reloadBtn) reloadBtn.classList.add('loading');
+  if (!bar) return;
+  clearTimeout(_tcProgTimer);
+  clearTimeout(_tcProgSafety);
+  clearTimeout(_tcProgFade);
+  bar.style.transition = 'none';
+  bar.style.width = '0%';
+  bar.style.opacity = '1';
+  void bar.offsetWidth;
+  bar.style.transition = 'width 0.35s cubic-bezier(0.2, 0, 0, 1), opacity 0.25s ease';
+  bar.style.width = '28%';
+  _tcProgTimer = setTimeout(() => {
+    bar.style.transition = 'width 1.4s cubic-bezier(0.1, 0.7, 0.3, 1), opacity 0.25s ease';
+    bar.style.width = '82%';
+  }, 240);
+  _tcProgSafety = setTimeout(tcProgressDone, 18000);
+}
+function tcProgressDone() {
+  const bar = document.getElementById('tc-progress-bar');
+  const reloadBtn = document.getElementById('reload-btn');
+  if (reloadBtn) reloadBtn.classList.remove('loading');
+  if (!bar) return;
+  clearTimeout(_tcProgTimer);
+  clearTimeout(_tcProgSafety);
+  clearTimeout(_tcProgFade);
+  bar.style.transition = 'width 0.18s cubic-bezier(0.2, 0, 0, 1), opacity 0.25s ease';
+  bar.style.width = '100%';
+  _tcProgFade = setTimeout(() => {
+    bar.style.opacity = '0';
+    _tcProgFade = setTimeout(() => { bar.style.width = '0%'; }, 260);
+  }, 150);
+}
+
 function onFrameLoad(tabId, iframe) {
+  if (tabId === activeTabId) tcProgressDone();
   try {
     // iframeの「現在の」URLを取得して表示URL更新。
     // iframe.src は最初に指定したURLのままで、リンク遷移後は古いページを指してしまう
@@ -747,6 +788,7 @@ function navigateTab(tabId, query) {
       renderTabs();
       addLog(`ナビゲート: ${url.slice(0, 60)}`, 'info');
       setLogStatus('active', 'Loading...');
+      if (tabId === activeTabId) tcProgressStart();
     }).catch(err => console.error(err));
 }
 
@@ -761,8 +803,8 @@ function ensureProxyReady() {
     if (prefix === '/xr1-service/') {
       try {
         const { BareMuxConnection } = await import('/baremux/index.mjs');
-        const conn = new BareMuxConnection('/xr1/mux-worker.js?v=15');
-        await conn.setTransport('/xr1/bare-transport.mjs?v=15', []);
+        const conn = new BareMuxConnection('/xr1/mux-worker.js?v=16');
+        await conn.setTransport('/xr1/bare-transport.mjs?v=16', []);
       } catch (e) { console.warn('[go] bare-mux init failed', e); }
     }
     const reg = await navigator.serviceWorker.register(engineSWUrl(), { scope: prefix });
@@ -837,7 +879,10 @@ function goForward() {
 }
 function reloadTab() {
   const iframe = document.getElementById('frame-' + activeTabId);
-  if (iframe) try { iframe.contentWindow.location.reload(); } catch { iframe.src = iframe.src; }
+  if (iframe) {
+    tcProgressStart();
+    try { iframe.contentWindow.location.reload(); } catch { iframe.src = iframe.src; }
+  }
 }
 // 親ページ(index.html)に埋め込まれて表示されているか
 function isEmbedded() {

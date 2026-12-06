@@ -421,6 +421,19 @@
         return false;
     }
 
+    // Service Worker 内で毎回 IndexedDB を開き直すコストを抑えるための共有ハンドル＋短期キャッシュ
+    const IN_SW = typeof ServiceWorkerGlobalScope !== 'undefined' && self instanceof ServiceWorkerGlobalScope;
+    let swDbPromise = null;
+    let swCookieCache = null;
+    let swCookieCacheAt = 0;
+    const SW_COOKIE_TTL_MS = 1000;
+    if (IN_SW) {
+        self.__tcCookieInvalidate = () => {
+            swCookieCache = null;
+            swCookieCacheAt = 0;
+        };
+    }
+
     function patchCookieJar(uv) {
         const jar = uv && uv.cookie;
         if (!jar || jar.__xr1Patched) return;
@@ -434,13 +447,48 @@
             }
             return out;
         };
+        if (IN_SW && typeof jar.db === 'function') {
+            const origDb = jar.db.bind(jar);
+            jar.db = () => {
+                if (!swDbPromise) {
+                    swDbPromise = Promise.resolve().then(() => origDb()).catch((err) => {
+                        swDbPromise = null;
+                        throw err;
+                    });
+                }
+                return swDbPromise;
+            };
+        }
+        if (IN_SW && typeof jar.setCookies === 'function') {
+            const origSetCookies = jar.setCookies.bind(jar);
+            jar.setCookies = async (...args) => {
+                swCookieCache = null;
+                swCookieCacheAt = 0;
+                return origSetCookies(...args);
+            };
+        }
         jar.getCookies = async (db) => {
             const now = Date.now();
-            return (await db.getAll('cookies')).filter((cookie) => {
+            if (IN_SW && swCookieCache && now - swCookieCacheAt < SW_COOKIE_TTL_MS) {
+                return swCookieCache.filter((cookie) => !cookieExpired(cookie, now));
+            }
+            let raw;
+            try {
+                raw = await db.getAll('cookies');
+            } catch (e) {
+                if (IN_SW) swDbPromise = null;
+                throw e;
+            }
+            const valid = raw.filter((cookie) => {
                 if (!cookieExpired(cookie, now)) return true;
                 db.delete('cookies', cookie.id);
                 return false;
             });
+            if (IN_SW) {
+                swCookieCache = valid;
+                swCookieCacheAt = now;
+            }
+            return valid;
         };
         // Set-Cookie ヘッダーを、DB へ書く時と同じ規則で Cookie 一覧へ反映した新しい一覧を返す
         jar.withSetCookies = (cookies, setCookieHeader, meta) => {

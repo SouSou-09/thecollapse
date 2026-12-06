@@ -247,7 +247,7 @@ export default class BareTransport {
 
   async init() {
     this.ready = true;
-    console.log('[xr1] bare-transport v15 loaded');
+    console.log('[xr1] bare-transport v16 loaded');
   }
 
   async request(remote, method, body, headers, signal) {
@@ -261,7 +261,7 @@ export default class BareTransport {
       if (v != null) h[lk] = v;
     }
     h['host'] = u.host;
-    h['accept-encoding'] = 'gzip, deflate';
+    h['accept-encoding'] = 'gzip, deflate, br';
 
     const preparedBody = await normalizeBody(body, m);
 

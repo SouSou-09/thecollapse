@@ -12,8 +12,9 @@
   var RUNTIME = ['/xr1/xr.bundle.js', '/xr1/xr.client.js', '/xr1/xr.config.js', '/xr1/xr.handler.js'];
   var MAX_AGE_CAP = 7 * 24 * 3600;
   var MIN_MAX_AGE = 60;
-  var MAX_ENTRIES = 300;
+  var MAX_ENTRIES = 600;
   var MAX_BYTES = 8 * 1024 * 1024;
+  var MAX_MEDIA_BYTES = 2 * 1024 * 1024;
   var EXPIRES_HEADER = 'x-tc-cache-expires';
   var noStoreUrls = new Set();
   var putCount = 0;
@@ -62,7 +63,13 @@
 
   function isAssetRequest(request) {
     var d = request.destination;
-    return request.method === 'GET' && (d === 'script' || d === 'style') && !request.headers.has('range');
+    return request.method === 'GET' &&
+      (d === 'script' || d === 'style' || d === 'font' || d === 'image') &&
+      !request.headers.has('range');
+  }
+
+  function maxBytesFor(dest) {
+    return (dest === 'image' || dest === 'font') ? MAX_MEDIA_BYTES : MAX_BYTES;
   }
 
   function cacheLifetime(res) {
@@ -114,12 +121,13 @@
       var tainted = noStoreUrls.delete(String(remote)) | noStoreUrls.delete(normalize(remote));
       var life = cacheLifetime(res);
       if (tainted || !life) return res;
+      var limit = maxBytesFor(request.destination);
       var len = Number(res.headers.get('content-length') || 0);
-      if (len > MAX_BYTES) return res;
+      if (len > limit) return res;
       var copy = res.clone();
       var job = (async function () {
         var blob = await copy.blob();
-        if (blob.size > MAX_BYTES) return;
+        if (blob.size > limit) return;
         var headers = new Headers(copy.headers);
         headers.set(EXPIRES_HEADER, String(Date.now() + life * 1000));
         var c = await caches.open(ASSET_CACHE);
