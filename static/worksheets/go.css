@@ -2266,3 +2266,292 @@ body.ui-hidden #find-bar {
 }
 .find-btn:hover { background: var(--surface3); color: var(--text); }
 .find-btn:active { transform: scale(0.9); }
+
+/* ======= Zen Minimal (Chrome Material You) Redesign ======= */
+:root {
+  --tab-strip-h: 40px;
+  --top-bar-h: 48px;
+  --bg: #202124;
+  --surface: #28292e;
+  --surface2: #303136;
+  --surface3: #3c3d43;
+  --border: #3a3b40;
+  --text: #e3e3e3;
+  --muted: #9aa0a6;
+  --accent: #8ab4f8;
+  --accent2: #8ab4f8;
+  --ts-bg: #1c1d21;
+  --ts-tab-bg: transparent;
+  --ts-tab-active: #28292e;
+  --ts-tab-text: #9aa0a6;
+  --ts-tab-active-text: #e8eaed;
+  --ts-border: #2f3036;
+  --nav-bg: #28292e;
+  --nav-border: #36373d;
+  --addr-bg: #1e1f23;
+  --addr-text: #e3e3e3;
+  --addr-placeholder: #8e918f;
+  --nav-btn-color: #c4c7c5;
+  --nav-btn-hover-bg: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="light"] {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface2: #f8fafd;
+  --surface3: #edf2fa;
+  --border: #dfe3eb;
+  --text: #1f1f1f;
+  --muted: #5f6368;
+  --accent: #1a73e8;
+  --accent2: #1a73e8;
+  --ts-bg: #dee3ed;
+  --ts-tab-bg: transparent;
+  --ts-tab-active: #ffffff;
+  --ts-tab-text: #444746;
+  --ts-tab-active-text: #1f1f1f;
+  --ts-border: #d3d8e2;
+  --nav-bg: #ffffff;
+  --nav-border: #e0e3eb;
+  --addr-bg: #edf2fa;
+  --addr-text: #1f1f1f;
+  --addr-placeholder: #5f6368;
+  --nav-btn-color: #444746;
+  --nav-btn-hover-bg: rgba(31, 31, 31, 0.07);
+}
+
+/* Chrome風タブストリップ（余計な装飾を排したシームレス接続） */
+#tab-strip {
+  background: var(--ts-bg);
+  border-bottom: none;
+  padding-right: 4px;
+}
+#tab-strip-list {
+  padding: 6px 6px 0;
+  gap: 2px;
+}
+.strip-tab {
+  background: transparent;
+  border: none;
+  border-radius: 10px 10px 0 0;
+  padding: 0 8px 0 12px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--ts-tab-text);
+  box-shadow: none;
+}
+.strip-tab:hover:not(.active) {
+  background: color-mix(in srgb, var(--ts-tab-active) 55%, transparent);
+  color: var(--ts-tab-active-text);
+}
+.strip-tab.active {
+  background: var(--ts-tab-active);
+  color: var(--ts-tab-active-text);
+  font-weight: 500;
+  box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.06);
+}
+.strip-tab:active {
+  transform: none;
+}
+#tab-strip-new-btn,
+#tab-strip-reopen-btn {
+  width: 30px;
+  height: 30px;
+  align-self: center;
+  border-radius: 50%;
+  margin: 2px 2px 0;
+  padding: 0;
+}
+#tab-strip-new-btn:hover,
+#tab-strip-reopen-btn:not(:disabled):hover {
+  background: var(--nav-btn-hover-bg);
+}
+
+/* 進捗バー（ネオンや紫グラデーションを排した単色Chromeブルー） */
+#tc-progress-bar {
+  height: 2px;
+  background: var(--accent);
+  box-shadow: none;
+  border-radius: 0;
+}
+
+/* ナビゲーションボタン（円形ホバー・実Chrome準拠） */
+.bottom-nav-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+/* オムニボックス（Chrome Material You カプセル型・左揃え） */
+#address-bar-center {
+  height: 34px;
+  border-radius: 999px;
+  padding: 0 12px 0 6px;
+  border: 1.5px solid transparent;
+  background: var(--addr-bg);
+}
+#address-bar-center:hover:not(:focus-within) {
+  background: color-mix(in srgb, var(--addr-bg) 88%, var(--text) 6%);
+  border-color: transparent;
+}
+#address-bar-center:focus-within {
+  background: var(--surface);
+  border-color: var(--accent);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+#address-input {
+  text-align: left;
+  font-size: 13.5px;
+}
+#site-info-btn {
+  margin-left: 0;
+  width: 24px;
+  height: 24px;
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+  color: var(--muted);
+}
+[data-theme="light"] #site-info-btn {
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+/* ニュータブページ（ライト/ダーク両対応・余白重視のクリーン設計） */
+.newtab-page {
+  --nt-bg: var(--bg);
+  --nt-surface: var(--surface2);
+  --nt-surface2: var(--surface3);
+  --nt-border: var(--border);
+  --nt-border-hover: var(--muted);
+  --nt-text: var(--text);
+  --nt-muted: var(--muted);
+  --nt-accent: var(--accent);
+  justify-content: center;
+  padding: 24px 20px 64px;
+}
+.nt-logo {
+  margin-bottom: 24px;
+  gap: 10px;
+}
+.nt-logo-icon {
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 14px !important;
+  background: var(--accent) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 24%, transparent) !important;
+}
+[data-theme="dark"] .nt-logo-icon,
+:root:not([data-theme="light"]) .nt-logo-icon {
+  background: #303136 !important;
+  color: var(--accent) !important;
+  border: 1px solid var(--border);
+  box-shadow: none !important;
+}
+.nt-logo-text {
+  font-size: 26px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em;
+  color: var(--text) !important;
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+.nt-search-input-row {
+  border-radius: 999px !important;
+  background: var(--addr-bg) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05) !important;
+  transition: background var(--tc-dur-med) var(--tc-ease),
+              border-color var(--tc-dur-med) var(--tc-ease),
+              box-shadow var(--tc-dur-med) var(--tc-ease);
+}
+.nt-search-input-row:hover {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08) !important;
+}
+.nt-search-input-row:focus-within {
+  background: var(--surface) !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1) !important;
+}
+.nt-shortcut {
+  border-radius: 12px;
+}
+.nt-shortcut-icon {
+  background: var(--surface2) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 50% !important;
+  box-shadow: none !important;
+}
+.nt-shortcut:hover .nt-shortcut-icon {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* フローティングパネル（自然な紙質感・過度な影を抑える） */
+#ext-panel.open,
+#cookie-panel.open,
+#bookmark-panel.open,
+#history-panel.open,
+#more-options-panel.open,
+#site-panel.open,
+#zoom-popup.open,
+#go-account-menu.open {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16), 0 1px 3px rgba(0, 0, 0, 0.08);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+[data-theme="dark"] #ext-panel.open,
+[data-theme="dark"] #cookie-panel.open,
+[data-theme="dark"] #bookmark-panel.open,
+[data-theme="dark"] #history-panel.open,
+[data-theme="dark"] #more-options-panel.open,
+[data-theme="dark"] #site-panel.open,
+[data-theme="dark"] #zoom-popup.open,
+[data-theme="dark"] #go-account-menu.open {
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+}
+
+/* ======= Desktop / iPad横向き (768px+): Chrome準拠の上部ツールバー配置 ======= */
+@media (min-width: 768px) {
+  #bottom-nav {
+    top: var(--tab-strip-h);
+    bottom: auto;
+    height: var(--top-bar-h);
+    padding: 0 10px;
+    border-top: none;
+    border-bottom: 1px solid var(--nav-border);
+    gap: 4px;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  #content-area {
+    top: calc(var(--tab-strip-h) + var(--top-bar-h));
+    bottom: 0;
+  }
+  #tc-progress-bar {
+    top: calc(var(--tab-strip-h) + var(--top-bar-h) - 2px);
+  }
+  #find-bar {
+    top: calc(var(--tab-strip-h) + var(--top-bar-h) + 8px);
+  }
+  #site-panel,
+  #ext-panel,
+  #cookie-panel,
+  #bookmark-panel,
+  #history-panel,
+  #more-options-panel {
+    top: calc(var(--tab-strip-h) + var(--top-bar-h) + 6px);
+    bottom: auto;
+    transform-origin: top center;
+  }
+  #site-panel {
+    left: 164px;
+    transform: none;
+  }
+  #more-options-panel,
+  #bookmark-panel,
+  #history-panel {
+    right: 12px;
+    left: auto;
+  }
+}
