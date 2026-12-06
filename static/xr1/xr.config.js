@@ -725,18 +725,27 @@
                         globalScope.open = function (url, target, features) {
                             if (url != null && String(url) !== '' && String(url) !== 'about:blank') {
                                 const raw = String(url);
+                                url = __uv.rewriteUrl(raw);
                                 try {
-                                    if (!globalScope.localStorage || globalScope.localStorage.getItem('ext_adblock') !== 'false') {
-                                        const rules = (globalScope.parent && globalScope.parent.TC_AD_RULES) ||
-                                            (globalScope.top && globalScope.top.TC_AD_RULES);
-                                        if (rules && typeof rules.urlBlocked === 'function') {
-                                            const baseHref = (__uv.location && __uv.location.href) || (__uv.meta && __uv.meta.url && __uv.meta.url.href) || '';
-                                            const abs = baseHref ? new URL(raw, String(baseHref)).href : raw;
-                                            if (rules.urlBlocked(abs)) return null;
+                                    // アプリ画面(go.html)の window を親方向に辿って探す（埋め込みブラウザの子フレーム対応、
+                                    // および UV が仮想化した localStorage ではなくアプリ本体の設定を読むため）
+                                    let hostWin = null;
+                                    let w = globalScope;
+                                    for (let i = 0; i < 8 && w; i++) {
+                                        if (w.TC_AD_RULES) { hostWin = w; break; }
+                                        if (w === w.parent) break;
+                                        w = w.parent;
+                                    }
+                                    if (hostWin && hostWin.TC_AD_RULES && typeof hostWin.TC_AD_RULES.urlBlocked === 'function') {
+                                        const enabled = typeof hostWin.adblockEnabled === 'function'
+                                            ? hostWin.adblockEnabled()
+                                            : (!hostWin.localStorage || hostWin.localStorage.getItem('ext_adblock') !== 'false');
+                                        if (enabled) {
+                                            const resolved = __uv.sourceUrl(url);
+                                            if (hostWin.TC_AD_RULES.urlBlocked(resolved)) return null;
                                         }
                                     }
                                 } catch (e) {}
-                                url = __uv.rewriteUrl(raw);
                             }
                             return origOpen.call(this, url, target, features);
                         };
