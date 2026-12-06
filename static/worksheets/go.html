@@ -11,7 +11,7 @@
 <script src="/worksheets/uv/uv.bundle.js" defer></script>
 <script src="/worksheets/uv/uv.config.js" defer></script>
 <script src="/worksheets/account.js" defer></script>
-<!-- テーマ初期化（FOUC防止のためdeferなし） -->
+<!-- テーマ・ベータUI初期化（FOUC防止のためdeferなし） -->
 <script>
 (function(){
   var t = localStorage.getItem('go_theme') || 'dark';
@@ -19,6 +19,15 @@
     t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
   document.documentElement.setAttribute('data-theme', t);
+  try {
+    var qBeta = new URLSearchParams(location.search).get('beta');
+    if (qBeta === '1') localStorage.setItem('tc_beta_ui', '1');
+    else if (qBeta === '0') localStorage.removeItem('tc_beta_ui');
+  } catch (e) {}
+  if (localStorage.getItem('tc_beta_ui') === '1') {
+    document.documentElement.setAttribute('data-ui', 'beta');
+    document.title = 'Libreda';
+  }
 })();
 </script>
 </head>
@@ -36,8 +45,9 @@
     <div style="width:44px;height:44px;background:var(--accent,#1a73e8);border-radius:12px;display:flex;align-items:center;justify-content:center;">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
     </div>
-    <span style="font-size:17px;font-weight:600;color:var(--text,#e8eaed);letter-spacing:-.2px;">TheCollapse</span>
+    <span id="tc-loading-brand" style="font-size:17px;font-weight:600;color:var(--text,#e8eaed);letter-spacing:-.2px;">TheCollapse</span>
   </div>
+  <script>if(document.documentElement.getAttribute('data-ui')==='beta'){var b=document.getElementById('tc-loading-brand');if(b)b.textContent='Libreda';}</script>
   <div style="display:flex;gap:5px;align-items:center;" id="tc-loading-dots">
     <span style="width:6px;height:6px;border-radius:50%;background:var(--accent,#8ab4f8);animation:tc-bounce .9s ease-in-out infinite;animation-delay:0s;display:inline-block;"></span>
     <span style="width:6px;height:6px;border-radius:50%;background:var(--accent,#8ab4f8);animation:tc-bounce .9s ease-in-out infinite;animation-delay:.15s;display:inline-block;opacity:.75;"></span>

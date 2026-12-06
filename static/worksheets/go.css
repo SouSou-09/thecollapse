@@ -2267,8 +2267,8 @@ body.ui-hidden #find-bar {
 .find-btn:hover { background: var(--surface3); color: var(--text); }
 .find-btn:active { transform: scale(0.9); }
 
-/* ======= Zen Minimal (Chrome Material You) Redesign ======= */
-:root {
+/* ======= Zen Minimal (Chrome Material You) Redesign — Beta Opt-in ([data-ui="beta"]) ======= */
+[data-ui="beta"] {
   --tab-strip-h: 40px;
   --top-bar-h: 48px;
   --bg: #202124;
@@ -2295,7 +2295,7 @@ body.ui-hidden #find-bar {
   --nav-btn-hover-bg: rgba(255, 255, 255, 0.08);
 }
 
-[data-theme="light"] {
+[data-ui="beta"][data-theme="light"] {
   --bg: #ffffff;
   --surface: #ffffff;
   --surface2: #f8fafd;
@@ -2321,16 +2321,16 @@ body.ui-hidden #find-bar {
 }
 
 /* Chrome風タブストリップ（余計な装飾を排したシームレス接続） */
-#tab-strip {
+[data-ui="beta"] #tab-strip {
   background: var(--ts-bg);
   border-bottom: none;
   padding-right: 4px;
 }
-#tab-strip-list {
+[data-ui="beta"] #tab-strip-list {
   padding: 6px 6px 0;
   gap: 2px;
 }
-.strip-tab {
+[data-ui="beta"] .strip-tab {
   background: transparent;
   border: none;
   border-radius: 10px 10px 0 0;
@@ -2340,21 +2340,21 @@ body.ui-hidden #find-bar {
   color: var(--ts-tab-text);
   box-shadow: none;
 }
-.strip-tab:hover:not(.active) {
+[data-ui="beta"] .strip-tab:hover:not(.active) {
   background: color-mix(in srgb, var(--ts-tab-active) 55%, transparent);
   color: var(--ts-tab-active-text);
 }
-.strip-tab.active {
+[data-ui="beta"] .strip-tab.active {
   background: var(--ts-tab-active);
   color: var(--ts-tab-active-text);
   font-weight: 500;
   box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.06);
 }
-.strip-tab:active {
+[data-ui="beta"] .strip-tab:active {
   transform: none;
 }
-#tab-strip-new-btn,
-#tab-strip-reopen-btn {
+[data-ui="beta"] #tab-strip-new-btn,
+[data-ui="beta"] #tab-strip-reopen-btn {
   width: 30px;
   height: 30px;
   align-self: center;
@@ -2362,13 +2362,13 @@ body.ui-hidden #find-bar {
   margin: 2px 2px 0;
   padding: 0;
 }
-#tab-strip-new-btn:hover,
-#tab-strip-reopen-btn:not(:disabled):hover {
+[data-ui="beta"] #tab-strip-new-btn:hover,
+[data-ui="beta"] #tab-strip-reopen-btn:not(:disabled):hover {
   background: var(--nav-btn-hover-bg);
 }
 
 /* 進捗バー（ネオンや紫グラデーションを排した単色Chromeブルー） */
-#tc-progress-bar {
+[data-ui="beta"] #tc-progress-bar {
   height: 2px;
   background: var(--accent);
   box-shadow: none;
@@ -2376,47 +2376,47 @@ body.ui-hidden #find-bar {
 }
 
 /* ナビゲーションボタン（円形ホバー・実Chrome準拠） */
-.bottom-nav-btn {
+[data-ui="beta"] .bottom-nav-btn {
   width: 32px;
   height: 32px;
   border-radius: 50%;
 }
 
 /* オムニボックス（Chrome Material You カプセル型・左揃え） */
-#address-bar-center {
+[data-ui="beta"] #address-bar-center {
   height: 34px;
   border-radius: 999px;
   padding: 0 12px 0 6px;
   border: 1.5px solid transparent;
   background: var(--addr-bg);
 }
-#address-bar-center:hover:not(:focus-within) {
+[data-ui="beta"] #address-bar-center:hover:not(:focus-within) {
   background: color-mix(in srgb, var(--addr-bg) 88%, var(--text) 6%);
   border-color: transparent;
 }
-#address-bar-center:focus-within {
+[data-ui="beta"] #address-bar-center:focus-within {
   background: var(--surface);
   border-color: var(--accent);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
-#address-input {
+[data-ui="beta"] #address-input {
   text-align: left;
   font-size: 13.5px;
 }
-#site-info-btn {
+[data-ui="beta"] #site-info-btn {
   margin-left: 0;
   width: 24px;
   height: 24px;
   background: color-mix(in srgb, var(--surface) 75%, transparent);
   color: var(--muted);
 }
-[data-theme="light"] #site-info-btn {
+[data-ui="beta"][data-theme="light"] #site-info-btn {
   background: #ffffff;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
 /* ニュータブページ（ライト/ダーク両対応・余白重視のクリーン設計） */
-.newtab-page {
+[data-ui="beta"] .newtab-page {
   --nt-bg: var(--bg);
   --nt-surface: var(--surface2);
   --nt-surface2: var(--surface3);
@@ -2428,11 +2428,11 @@ body.ui-hidden #find-bar {
   justify-content: center;
   padding: 24px 20px 64px;
 }
-.nt-logo {
+[data-ui="beta"] .nt-logo {
   margin-bottom: 24px;
   gap: 10px;
 }
-.nt-logo-icon {
+[data-ui="beta"] .nt-logo-icon {
   width: 48px !important;
   height: 48px !important;
   border-radius: 14px !important;
@@ -2440,14 +2440,13 @@ body.ui-hidden #find-bar {
   color: #ffffff !important;
   box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 24%, transparent) !important;
 }
-[data-theme="dark"] .nt-logo-icon,
-:root:not([data-theme="light"]) .nt-logo-icon {
+[data-ui="beta"]:not([data-theme="light"]) .nt-logo-icon {
   background: #303136 !important;
   color: var(--accent) !important;
   border: 1px solid var(--border);
   box-shadow: none !important;
 }
-.nt-logo-text {
+[data-ui="beta"] .nt-logo-text {
   font-size: 26px !important;
   font-weight: 600 !important;
   letter-spacing: -0.02em;
@@ -2455,7 +2454,7 @@ body.ui-hidden #find-bar {
   background: none !important;
   -webkit-text-fill-color: currentColor !important;
 }
-.nt-search-input-row {
+[data-ui="beta"] .nt-search-input-row {
   border-radius: 999px !important;
   background: var(--addr-bg) !important;
   border: 1px solid var(--border) !important;
@@ -2464,56 +2463,56 @@ body.ui-hidden #find-bar {
               border-color var(--tc-dur-med) var(--tc-ease),
               box-shadow var(--tc-dur-med) var(--tc-ease);
 }
-.nt-search-input-row:hover {
+[data-ui="beta"] .nt-search-input-row:hover {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08) !important;
 }
-.nt-search-input-row:focus-within {
+[data-ui="beta"] .nt-search-input-row:focus-within {
   background: var(--surface) !important;
   border-color: var(--accent) !important;
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1) !important;
 }
-.nt-shortcut {
+[data-ui="beta"] .nt-shortcut {
   border-radius: 12px;
 }
-.nt-shortcut-icon {
+[data-ui="beta"] .nt-shortcut-icon {
   background: var(--surface2) !important;
   border: 1px solid var(--border) !important;
   border-radius: 50% !important;
   box-shadow: none !important;
 }
-.nt-shortcut:hover .nt-shortcut-icon {
+[data-ui="beta"] .nt-shortcut:hover .nt-shortcut-icon {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
 }
 
 /* フローティングパネル（自然な紙質感・過度な影を抑える） */
-#ext-panel.open,
-#cookie-panel.open,
-#bookmark-panel.open,
-#history-panel.open,
-#more-options-panel.open,
-#site-panel.open,
-#zoom-popup.open,
-#go-account-menu.open {
+[data-ui="beta"] #ext-panel.open,
+[data-ui="beta"] #cookie-panel.open,
+[data-ui="beta"] #bookmark-panel.open,
+[data-ui="beta"] #history-panel.open,
+[data-ui="beta"] #more-options-panel.open,
+[data-ui="beta"] #site-panel.open,
+[data-ui="beta"] #zoom-popup.open,
+[data-ui="beta"] #go-account-menu.open {
   background: var(--surface);
   border: 1px solid var(--border);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16), 0 1px 3px rgba(0, 0, 0, 0.08);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-[data-theme="dark"] #ext-panel.open,
-[data-theme="dark"] #cookie-panel.open,
-[data-theme="dark"] #bookmark-panel.open,
-[data-theme="dark"] #history-panel.open,
-[data-theme="dark"] #more-options-panel.open,
-[data-theme="dark"] #site-panel.open,
-[data-theme="dark"] #zoom-popup.open,
-[data-theme="dark"] #go-account-menu.open {
+[data-ui="beta"]:not([data-theme="light"]) #ext-panel.open,
+[data-ui="beta"]:not([data-theme="light"]) #cookie-panel.open,
+[data-ui="beta"]:not([data-theme="light"]) #bookmark-panel.open,
+[data-ui="beta"]:not([data-theme="light"]) #history-panel.open,
+[data-ui="beta"]:not([data-theme="light"]) #more-options-panel.open,
+[data-ui="beta"]:not([data-theme="light"]) #site-panel.open,
+[data-ui="beta"]:not([data-theme="light"]) #zoom-popup.open,
+[data-ui="beta"]:not([data-theme="light"]) #go-account-menu.open {
   box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
 }
 
 /* ======= Desktop / iPad横向き (768px+): Chrome準拠の上部ツールバー配置 ======= */
 @media (min-width: 768px) {
-  #bottom-nav {
+  [data-ui="beta"] #bottom-nav {
     top: var(--tab-strip-h);
     bottom: auto;
     height: var(--top-bar-h);
@@ -2524,35 +2523,35 @@ body.ui-hidden #find-bar {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
-  #content-area {
+  [data-ui="beta"] #content-area {
     top: calc(var(--tab-strip-h) + var(--top-bar-h));
     bottom: 0;
   }
-  #tc-progress-bar {
+  [data-ui="beta"] #tc-progress-bar {
     top: calc(var(--tab-strip-h) + var(--top-bar-h) - 2px);
   }
-  #find-bar {
+  [data-ui="beta"] #find-bar {
     top: calc(var(--tab-strip-h) + var(--top-bar-h) + 8px);
   }
-  #site-panel,
-  #ext-panel,
-  #cookie-panel,
-  #bookmark-panel,
-  #history-panel,
-  #more-options-panel {
+  [data-ui="beta"] #site-panel,
+  [data-ui="beta"] #ext-panel,
+  [data-ui="beta"] #cookie-panel,
+  [data-ui="beta"] #bookmark-panel,
+  [data-ui="beta"] #history-panel,
+  [data-ui="beta"] #more-options-panel {
     top: calc(var(--tab-strip-h) + var(--top-bar-h) + 6px);
     bottom: auto;
     max-height: calc(100dvh - var(--tab-strip-h) - var(--top-bar-h) - 16px);
     overflow-y: auto;
     transform-origin: top center;
   }
-  #site-panel {
+  [data-ui="beta"] #site-panel {
     left: 164px;
     transform: none;
   }
-  #more-options-panel,
-  #bookmark-panel,
-  #history-panel {
+  [data-ui="beta"] #more-options-panel,
+  [data-ui="beta"] #bookmark-panel,
+  [data-ui="beta"] #history-panel {
     right: 12px;
     left: auto;
   }
