@@ -721,15 +721,24 @@ function syncFrameLocation(tabId, iframe, loc) {
   } catch(e) {}
 }
 
+function isBetaUi() {
+  return document.documentElement.getAttribute('data-ui') === 'beta';
+}
+
 // ======= ニュータブHTML (index.htmlデザイン準拠) =======
 function buildNewTabHTML(tabId) {
+  const beta = isBetaUi();
+  const brandName = beta ? 'Libreda V1' : 'TheCollapse';
+  const brandIcon = beta
+    ? '<img src="/worksheets/libreda-icon.svg" alt="Libreda V1" width="54" height="54" style="display:block;width:100%;height:100%;">'
+    : '<svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>';
   return `
   <div class="newtab-page" id="nt-${tabId}">
     <div class="nt-logo">
       <div class="nt-logo-icon">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        ${brandIcon}
       </div>
-      <span class="nt-logo-text">TheCollapse</span>
+      <span class="nt-logo-text">${brandName}</span>
     </div>
 
     <div class="nt-search-wrapper" id="nt-sw-${tabId}">
@@ -1133,7 +1142,7 @@ function renderBookmarkList() {
         <div class="bm-item-title">${escHtml(title)}</div>
         <div class="bm-item-host">${escHtml(host)}</div>
       </div>
-      <button class="bm-item-del" data-url="${escHtml(b.url)}" title="このブックマークを削除" aria-label="このブックマークを削除">✕</button>
+      <button class="bm-item-del" data-url="${escHtml(b.url)}" title="このブックマークを削除" aria-label="このブックマークを削除"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>`;
   }).join('');
 }
@@ -1288,7 +1297,7 @@ function renderHistoryList() {
           </div>
         </div>
         <span class="hist-item-time">${formatTime(h.time)}</span>
-        <button class="hist-item-del" data-time="${h.time}" title="この履歴を削除" aria-label="この履歴を削除">✕</button>
+        <button class="hist-item-del" data-time="${h.time}" title="この履歴を削除" aria-label="この履歴を削除"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>`;
     }).join('')}
   `).join('');

@@ -493,6 +493,10 @@ nav {
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
       通知
     </div>
+    <div class="nav-item" onclick="showSection('beta', this)" id="nav-beta">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+      ベータ版
+    </div>
   </aside>
 
   <!-- コンテンツ -->
@@ -663,8 +667,58 @@ nav {
           padding:6px 14px;border-radius:8px;font-size:13px;font-weight:500;
           background:var(--surface2);border:1px solid var(--border);color:var(--text);
         ">
-          <span id="theme-preview-icon">🌙</span>
+          <span id="theme-preview-icon" style="display:inline-flex;align-items:center;"></span>
           <span id="theme-preview-label">ダーク</span>
+        </div>
+      </div>
+
+      <div class="setting-card">
+        <div class="setting-info">
+          <div class="setting-label">新デザイン（ベータ版）</div>
+          <div class="setting-desc" id="beta-theme-desc">Chrome Material You ベースの新UIと新名称（Libreda V1）をベータ版として開きます。通常版はそのまま維持されます。</div>
+        </div>
+        <div class="setting-control" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="beta-open-btn" onclick="openBetaUi()" style="
+            padding:8px 14px;border-radius:8px;border:none;cursor:pointer;
+            background:var(--accent,#8ab4f8);color:#111;font-weight:600;font-size:13px;
+            display:inline-flex;align-items:center;gap:6px;
+          ">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            ベータ版を開く
+          </button>
+          <button type="button" class="beta-exit-btn" onclick="exitBetaUi()" style="
+            display:none;padding:8px 14px;border-radius:8px;cursor:pointer;
+            background:var(--surface2);color:var(--text);border:1px solid var(--border);font-size:13px;
+          ">通常版に戻す</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ベータ版 -->
+    <div id="section-beta" class="section" style="display:none">
+      <div class="section-title">ベータ版</div>
+
+      <div class="setting-card">
+        <div class="setting-info" style="display:flex;align-items:center;gap:14px;">
+          <img src="/worksheets/libreda-icon.svg" alt="Libreda V1" width="40" height="40" style="border-radius:10px;flex-shrink:0;display:block;">
+          <div>
+            <div class="setting-label">新UIベータ版（Libreda V1）</div>
+            <div class="setting-desc" id="beta-section-desc">Chrome準拠の上部ツールバー・SVG統一アイコン・デフォルトダークの新デザイン「Libreda V1」を開きます。いつでも通常版（TheCollapse）に戻せます。</div>
+          </div>
+        </div>
+        <div class="setting-control" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="beta-open-btn" onclick="openBetaUi()" style="
+            padding:8px 16px;border-radius:8px;border:none;cursor:pointer;
+            background:var(--accent,#8ab4f8);color:#111;font-weight:600;font-size:13px;
+            display:inline-flex;align-items:center;gap:6px;
+          ">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            ベータ版を開く
+          </button>
+          <button type="button" class="beta-exit-btn" onclick="exitBetaUi()" style="
+            display:none;padding:8px 14px;border-radius:8px;cursor:pointer;
+            background:var(--surface2);color:var(--text);border:1px solid var(--border);font-size:13px;
+          ">通常版に戻す</button>
         </div>
       </div>
     </div>
@@ -879,10 +933,31 @@ function updateThemePreview(mode) {
   const icon  = document.getElementById('theme-preview-icon');
   const label = document.getElementById('theme-preview-label');
   if (!icon || !label) return;
-  const map = { dark: ['🌙', 'ダーク'], light: ['☀️', 'ホワイト'], system: ['⚙️', 'システム同期'] };
+  const map = {
+    dark: ['<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>', 'ダーク'],
+    light: ['<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>', 'ホワイト'],
+    system: ['<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>', 'システム同期']
+  };
   const [ic, lb] = map[mode] || map.dark;
-  icon.textContent  = ic;
+  icon.innerHTML    = ic;
   label.textContent = lb;
+}
+
+function openBetaUi() {
+  localStorage.setItem('tc_beta_ui', '1');
+  try { (window.top || window).location.href = '/worksheets/go.html'; } catch (e) { location.href = '/worksheets/go.html'; }
+}
+
+function exitBetaUi() {
+  localStorage.removeItem('tc_beta_ui');
+  try { (window.top || window).location.href = '/worksheets/go.html'; } catch (e) { location.href = '/worksheets/go.html'; }
+}
+
+function syncBetaUiButtons() {
+  const isBeta = localStorage.getItem('tc_beta_ui') === '1';
+  document.querySelectorAll('.beta-exit-btn').forEach(btn => {
+    btn.style.display = isBeta ? 'inline-flex' : 'none';
+  });
 }
 
 function saveABCDirect() {
@@ -965,6 +1040,7 @@ window.addEventListener('DOMContentLoaded', () => {
     themeSel.value = savedTheme;
     updateThemePreview(savedTheme);
   }
+  syncBetaUiButtons();
 
   applyCloak();
 });

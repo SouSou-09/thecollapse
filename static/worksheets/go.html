@@ -11,7 +11,7 @@
 <script src="/worksheets/uv/uv.bundle.js" defer></script>
 <script src="/worksheets/uv/uv.config.js" defer></script>
 <script src="/worksheets/account.js" defer></script>
-<!-- テーマ初期化（FOUC防止のためdeferなし） -->
+<!-- テーマ・ベータUI初期化（FOUC防止のためdeferなし） -->
 <script>
 (function(){
   var t = localStorage.getItem('go_theme') || 'dark';
@@ -19,6 +19,15 @@
     t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
   document.documentElement.setAttribute('data-theme', t);
+  if (localStorage.getItem('tc_beta_ui') === '1') {
+    document.documentElement.setAttribute('data-ui', 'beta');
+    document.title = 'Libreda V1';
+    var fav = document.createElement('link');
+    fav.rel = 'icon';
+    fav.type = 'image/svg+xml';
+    fav.href = '/worksheets/libreda-icon.svg';
+    document.head.appendChild(fav);
+  }
 })();
 </script>
 </head>
@@ -28,22 +37,23 @@
 <div id="tc-loading-overlay" style="
   position:fixed;inset:0;z-index:9999;
   background:var(--bg,#202124);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
-  transition:opacity .3s ease;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  transition:opacity .25s ease;
   font-family:var(--font,-apple-system,sans-serif);
 ">
-  <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
-    <div style="width:48px;height:48px;background:linear-gradient(135deg,#8ab4f8,#c58af9);border-radius:14px;display:flex;align-items:center;justify-content:center;">
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+    <div id="tc-loading-icon" style="width:48px;height:48px;background:linear-gradient(135deg,#8ab4f8,#c58af9);border-radius:14px;display:flex;align-items:center;justify-content:center;overflow:hidden;">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
     </div>
-    <span style="font-size:18px;font-weight:600;color:var(--text,#e8eaed);letter-spacing:-.3px;">TheCollapse</span>
+    <span id="tc-loading-brand" style="font-size:17px;font-weight:600;color:var(--text,#e8eaed);letter-spacing:-.2px;">TheCollapse</span>
   </div>
-  <div style="display:flex;gap:6px;align-items:center;" id="tc-loading-dots">
-    <span style="width:7px;height:7px;border-radius:50%;background:#8ab4f8;animation:tc-bounce .9s ease-in-out infinite;animation-delay:0s;display:inline-block;"></span>
-    <span style="width:7px;height:7px;border-radius:50%;background:#9baef9;animation:tc-bounce .9s ease-in-out infinite;animation-delay:.15s;display:inline-block;"></span>
-    <span style="width:7px;height:7px;border-radius:50%;background:#c58af9;animation:tc-bounce .9s ease-in-out infinite;animation-delay:.3s;display:inline-block;"></span>
+  <script>if(document.documentElement.getAttribute('data-ui')==='beta'){var b=document.getElementById('tc-loading-brand');if(b)b.textContent='Libreda V1';var ic=document.getElementById('tc-loading-icon');if(ic){ic.style.background='transparent';ic.innerHTML='<img src="/worksheets/libreda-icon.svg" alt="Libreda V1" width="48" height="48" style="display:block;width:100%;height:100%;">';}}</script>
+  <div style="display:flex;gap:5px;align-items:center;" id="tc-loading-dots">
+    <span style="width:6px;height:6px;border-radius:50%;background:var(--accent,#8ab4f8);animation:tc-bounce .9s ease-in-out infinite;animation-delay:0s;display:inline-block;"></span>
+    <span style="width:6px;height:6px;border-radius:50%;background:var(--accent,#8ab4f8);animation:tc-bounce .9s ease-in-out infinite;animation-delay:.15s;display:inline-block;opacity:.75;"></span>
+    <span style="width:6px;height:6px;border-radius:50%;background:var(--accent,#8ab4f8);animation:tc-bounce .9s ease-in-out infinite;animation-delay:.3s;display:inline-block;opacity:.5;"></span>
   </div>
-  <span id="tc-loading-label" style="font-size:12px;color:var(--muted,#9aa0a6);letter-spacing:.04em;">読み込み中...</span>
+  <span id="tc-loading-label" style="font-size:12px;color:var(--muted,#9aa0a6);letter-spacing:.02em;">読み込み中...</span>
 </div>
 <style>
 @keyframes tc-bounce {
@@ -145,7 +155,7 @@
       <span>ブックマーク</span>
       <span class="bm-count" id="bookmark-count">0</span>
     </div>
-    <button type="button" class="panel-close-btn" onclick="closeAllPanels()" title="閉じる" aria-label="閉じる">✕</button>
+    <button type="button" class="panel-close-btn" onclick="closeAllPanels()" title="閉じる" aria-label="閉じる"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
   </div>
   <div id="bookmark-list"></div>
 </div>
@@ -161,7 +171,7 @@
       <button class="hist-clear-btn" onclick="clearHistory()" title="履歴をすべて削除" aria-label="履歴をすべて削除">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
       </button>
-      <button type="button" class="panel-close-btn" onclick="closeAllPanels()" title="閉じる" aria-label="閉じる">✕</button>
+      <button type="button" class="panel-close-btn" onclick="closeAllPanels()" title="閉じる" aria-label="閉じる"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
   </div>
   <div class="hist-search-wrap">
@@ -183,7 +193,7 @@
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z"/></svg>
       拡張機能
     </span>
-    <button type="button" class="panel-close-btn" onclick="closeAllPanels()" title="閉じる" aria-label="閉じる">✕</button>
+    <button type="button" class="panel-close-btn" onclick="closeAllPanels()" title="閉じる" aria-label="閉じる"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
   </div>
   <div class="mo-divider"></div>
   <button class="ext-row" id="ext-row-adblock" onclick="toggleAdblock()" title="広告ブロック（β）">
@@ -217,7 +227,7 @@
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
       <span id="site-panel-host" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">サイト設定</span>
     </span>
-    <button type="button" class="panel-close-btn" onclick="closeAllPanels()" title="閉じる" aria-label="閉じる">✕</button>
+    <button type="button" class="panel-close-btn" onclick="closeAllPanels()" title="閉じる" aria-label="閉じる"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
   </div>
   <div class="mo-divider"></div>
   <button type="button" class="ext-row" id="site-adblock-row" onclick="toggleSiteAdblock()">
@@ -247,7 +257,7 @@
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a4 4 0 0 0 5 5 4 4 0 0 0 4.8 4.8z"/><circle cx="8.5" cy="12" r="1"/><circle cx="12" cy="16" r="1"/><circle cx="14" cy="11" r="1"/></svg>
       Cookie
     </span>
-    <button type="button" class="panel-close-btn" onclick="closeAllPanels()" title="閉じる" aria-label="閉じる">✕</button>
+    <button type="button" class="panel-close-btn" onclick="closeAllPanels()" title="閉じる" aria-label="閉じる"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
   </div>
   <div class="mo-divider"></div>
   <div class="ck-site" id="ck-site">（サイト未表示）</div>
