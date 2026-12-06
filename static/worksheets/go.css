@@ -2104,3 +2104,165 @@ body.ui-hidden #tc-progress-bar {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ======= タブ復元ボタン・タブ内スピナー・ドラッグ並び替え ======= */
+#tab-strip-reopen-btn {
+  width: 32px;
+  height: var(--tab-strip-h);
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background var(--tc-dur-fast) var(--tc-ease),
+              color var(--tc-dur-fast) var(--tc-ease),
+              opacity var(--tc-dur-fast) var(--tc-ease),
+              transform var(--tc-dur-fast) var(--tc-ease);
+}
+#tab-strip-reopen-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+#tab-strip-reopen-btn:not(:disabled):hover {
+  background: var(--surface2);
+  color: var(--text);
+}
+#tab-strip-reopen-btn:not(:disabled):active {
+  transform: scale(0.9);
+}
+
+.strip-tab-spinner {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  border-top-color: var(--accent);
+  animation: tcSpin 0.75s linear infinite;
+  flex-shrink: 0;
+  display: inline-block;
+}
+.strip-tab.dragging {
+  opacity: 0.45;
+}
+.strip-tab.drag-over {
+  box-shadow: inset 3px 0 0 0 var(--accent);
+}
+
+/* ======= アドレスバー内サイト設定ボタン＆パネル ======= */
+#site-info-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-left: -6px;
+  transition: background var(--tc-dur-fast) var(--tc-ease),
+              color var(--tc-dur-fast) var(--tc-ease),
+              transform var(--tc-dur-fast) var(--tc-ease);
+}
+#site-info-btn:hover {
+  background: var(--nav-btn-hover-bg);
+  color: var(--text);
+}
+#site-info-btn:active {
+  transform: scale(0.9);
+}
+
+#site-panel {
+  position: fixed;
+  bottom: calc(var(--bottom-bar-h) + var(--safe-bottom) + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(300px, calc(100vw - 16px));
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.38);
+  z-index: 300;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 6px 0 8px;
+}
+#site-panel.open {
+  display: flex;
+  animation: tcPanelIn var(--tc-dur-med) var(--tc-ease);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.site-ua-section {
+  padding: 6px 14px 10px;
+}
+.site-ua-label {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+/* ======= ページ内検索バー（Chrome風） ======= */
+#find-bar {
+  position: fixed;
+  top: calc(var(--tab-strip-h) + 8px);
+  right: 12px;
+  display: none;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px 6px 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  z-index: 320;
+  max-width: calc(100vw - 24px);
+}
+body.ui-hidden #find-bar {
+  top: 8px;
+}
+#find-bar.open {
+  display: flex;
+  animation: tcPanelIn var(--tc-dur-fast) var(--tc-ease);
+}
+#find-input {
+  width: 170px;
+  max-width: 44vw;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-size: 13.5px;
+  font-family: var(--font);
+}
+#find-input::placeholder { color: var(--muted); }
+#find-count {
+  font-size: 12px;
+  color: var(--muted);
+  min-width: 34px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.find-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--tc-dur-fast) var(--tc-ease), color var(--tc-dur-fast) var(--tc-ease), transform var(--tc-dur-fast) var(--tc-ease);
+}
+.find-btn:hover { background: var(--surface3); color: var(--text); }
+.find-btn:active { transform: scale(0.9); }
