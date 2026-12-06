@@ -19,11 +19,6 @@
     t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
   document.documentElement.setAttribute('data-theme', t);
-  try {
-    var qBeta = new URLSearchParams(location.search).get('beta');
-    if (qBeta === '1') localStorage.setItem('tc_beta_ui', '1');
-    else if (qBeta === '0') localStorage.removeItem('tc_beta_ui');
-  } catch (e) {}
   if (localStorage.getItem('tc_beta_ui') === '1') {
     document.documentElement.setAttribute('data-ui', 'beta');
     document.title = 'Libreda';

@@ -942,12 +942,12 @@ function updateThemePreview(mode) {
 
 function openBetaUi() {
   localStorage.setItem('tc_beta_ui', '1');
-  try { (window.top || window).location.href = '/worksheets/go.html?beta=1'; } catch (e) { location.href = '/worksheets/go.html?beta=1'; }
+  try { (window.top || window).location.href = '/worksheets/go.html'; } catch (e) { location.href = '/worksheets/go.html'; }
 }
 
 function exitBetaUi() {
   localStorage.removeItem('tc_beta_ui');
-  try { (window.top || window).location.href = '/worksheets/go.html?beta=0'; } catch (e) { location.href = '/worksheets/go.html?beta=0'; }
+  try { (window.top || window).location.href = '/worksheets/go.html'; } catch (e) { location.href = '/worksheets/go.html'; }
 }
 
 function syncBetaUiButtons() {
