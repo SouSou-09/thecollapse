@@ -2542,6 +2542,8 @@ body.ui-hidden #find-bar {
   #more-options-panel {
     top: calc(var(--tab-strip-h) + var(--top-bar-h) + 6px);
     bottom: auto;
+    max-height: calc(100dvh - var(--tab-strip-h) - var(--top-bar-h) - 16px);
+    overflow-y: auto;
     transform-origin: top center;
   }
   #site-panel {
