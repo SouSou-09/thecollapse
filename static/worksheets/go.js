@@ -1662,8 +1662,10 @@ function _adIsAdUrl(u, cfg) {
     }
   } catch (e) {}
   if (dec && R.urlBlocked(dec)) return true;
-  // プロキシ化されていない生のURL（data-src など）
-  if (/^https?:\/\//i.test(String(u)) && R.urlBlocked(String(u))) return true;
+  // プロキシ化されていない生のURL（data-src、プロトコル相対 // など）
+  const raw = String(u);
+  if (/^https?:\/\//i.test(raw) && R.urlBlocked(raw)) return true;
+  if (raw.indexOf('//') === 0 && R.urlBlocked('https:' + raw)) return true;
   return false;
 }
 
@@ -1679,7 +1681,7 @@ function _adScanDoc(doc, st) {
     const el = els[i];
     if (el.__tcAdHidden) continue;
     let hit = false;
-    const attrs = ['src', 'href', 'data-src'];
+    const attrs = ['src', 'href', 'data-src', 'data-href', 'data-url'];
     for (let j = 0; j < attrs.length; j++) {
       const v = el.getAttribute(attrs[j]);
       if (v && _adIsAdUrl(v, cfg)) { hit = true; break; }
@@ -1765,7 +1767,11 @@ function syncAdblockToSW() {
   const msg = { type: 'tc-adblock', enabled: adblockEnabled() };
   if (!navigator.serviceWorker) return;
   navigator.serviceWorker.getRegistrations().then(regs => {
-    regs.forEach(r => { const w = r.active || r.waiting || r.installing; if (w) { try { w.postMessage(msg); } catch (e) {} } });
+    regs.forEach(r => {
+      [r.active, r.waiting, r.installing].forEach(w => {
+        if (w) { try { w.postMessage(msg); } catch (e) {} }
+      });
+    });
   }).catch(() => {});
 }
 
@@ -1807,6 +1813,7 @@ function updateAdblockBtn() {
 }
 window.toggleAdblock = toggleAdblock;
 updateAdblockBtn();
+syncAdblockToSW();
 
 
 // 全ての拡張機能をiframeへまとめて適用する統一フック。onload直後はDOMが

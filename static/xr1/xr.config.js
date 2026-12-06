@@ -718,12 +718,25 @@
                 } catch (e) {}
 
                 // window.open: 相対URLや生URLで呼ばれた場合も確実にプロキシURLに変換する
+                // 広告ブロックON時は、広告ドメインへのポップアンダー/ポップアップを抑止する
                 try {
                     const origOpen = globalScope.open;
                     if (typeof origOpen === 'function') {
                         globalScope.open = function (url, target, features) {
                             if (url != null && String(url) !== '' && String(url) !== 'about:blank') {
-                                url = __uv.rewriteUrl(String(url));
+                                const raw = String(url);
+                                try {
+                                    if (!globalScope.localStorage || globalScope.localStorage.getItem('ext_adblock') !== 'false') {
+                                        const rules = (globalScope.parent && globalScope.parent.TC_AD_RULES) ||
+                                            (globalScope.top && globalScope.top.TC_AD_RULES);
+                                        if (rules && typeof rules.urlBlocked === 'function') {
+                                            const baseHref = (__uv.location && __uv.location.href) || (__uv.meta && __uv.meta.url && __uv.meta.url.href) || '';
+                                            const abs = baseHref ? new URL(raw, String(baseHref)).href : raw;
+                                            if (rules.urlBlocked(abs)) return null;
+                                        }
+                                    }
+                                } catch (e) {}
+                                url = __uv.rewriteUrl(raw);
                             }
                             return origOpen.call(this, url, target, features);
                         };
