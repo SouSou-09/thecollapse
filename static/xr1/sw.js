@@ -443,6 +443,9 @@ async function handleRequest(event) {
       async () => {
         const cached = await self.TCSwCache.matchAsset(proxied.request, remote);
         if (cached) return cached;
+        if (self.__tcCookieInvalidate && (proxied.request.method !== 'GET' || !dest || dest === 'document' || dest === 'iframe' || dest === 'frame')) {
+          self.__tcCookieInvalidate();
+        }
         return self.TCSwCache.storeAsset(proxied.request, remote, await xr.fetch(proxied), (p) => event.waitUntil(p));
       },
       { prefix: __uv$config.prefix, decodeUrl: __uv$config.decodeUrl }

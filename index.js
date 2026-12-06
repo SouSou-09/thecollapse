@@ -49,8 +49,20 @@ class UpgradeHttpsAgent extends HttpsAgent {
   }
 }
 const bare = createBareServer("/bare/", {
-  httpAgent: new UpgradeHttpAgent({ keepAlive: true }),
-  httpsAgent: new UpgradeHttpsAgent({ keepAlive: true }),
+  httpAgent: new UpgradeHttpAgent({
+    keepAlive: true,
+    keepAliveMsecs: 15000,
+    maxSockets: 128,
+    maxFreeSockets: 32,
+    scheduling: "lifo",
+  }),
+  httpsAgent: new UpgradeHttpsAgent({
+    keepAlive: true,
+    keepAliveMsecs: 15000,
+    maxSockets: 128,
+    maxFreeSockets: 32,
+    scheduling: "lifo",
+  }),
 });
 const app = express();
 dotenv.config();
