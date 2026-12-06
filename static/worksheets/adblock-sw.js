@@ -104,10 +104,13 @@
     var inProxy = req.url.indexOf(self.location.origin + cfg.prefix) === 0;
     if (inProxy) {
       // 最上位のタブ遷移(アプリ画面が親)は遮断しない。ページ内の子リクエストと
-      // 広告iframe(リファラがプロキシURL)だけを遮断する。
-      var refInProxy = (req.referrer || '').indexOf(self.location.origin + cfg.prefix) === 0;
-      var isFrame = dest === 'iframe' || dest === 'frame' || dest === 'document';
-      if (!isFrame || refInProxy) {
+      // 広告iframe(referrerpolicy="no-referrer" 等でリファラが空の場合を含む)を遮断する。
+      var ref = req.referrer || '';
+      var refInProxy = ref.indexOf(self.location.origin + cfg.prefix) === 0;
+      var refIsApp = ref.indexOf(self.location.origin + '/worksheets/') === 0;
+      var isTopDoc = dest === 'document';
+      var isNestedFrame = dest === 'iframe' || dest === 'frame';
+      if ((!isTopDoc && !isNestedFrame) || refInProxy || (isNestedFrame && !refIsApp)) {
         var target = decodeTarget(req.url, cfg);
         if (target && self.TC_AD_RULES.urlBlocked(target) && !isYoutubeHost(target) && !(await fromYoutubePage(event, cfg))) {
           return blockedResponse(dest);
