@@ -21,7 +21,12 @@
   document.documentElement.setAttribute('data-theme', t);
   if (localStorage.getItem('tc_beta_ui') === '1') {
     document.documentElement.setAttribute('data-ui', 'beta');
-    document.title = 'Libreda';
+    document.title = 'Libreda V1';
+    var fav = document.createElement('link');
+    fav.rel = 'icon';
+    fav.type = 'image/svg+xml';
+    fav.href = '/worksheets/libreda-icon.svg';
+    document.head.appendChild(fav);
   }
 })();
 </script>
@@ -37,12 +42,12 @@
   font-family:var(--font,-apple-system,sans-serif);
 ">
   <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
-    <div style="width:44px;height:44px;background:var(--accent,#1a73e8);border-radius:12px;display:flex;align-items:center;justify-content:center;">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+    <div id="tc-loading-icon" style="width:48px;height:48px;background:linear-gradient(135deg,#8ab4f8,#c58af9);border-radius:14px;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
     </div>
     <span id="tc-loading-brand" style="font-size:17px;font-weight:600;color:var(--text,#e8eaed);letter-spacing:-.2px;">TheCollapse</span>
   </div>
-  <script>if(document.documentElement.getAttribute('data-ui')==='beta'){var b=document.getElementById('tc-loading-brand');if(b)b.textContent='Libreda';}</script>
+  <script>if(document.documentElement.getAttribute('data-ui')==='beta'){var b=document.getElementById('tc-loading-brand');if(b)b.textContent='Libreda V1';var ic=document.getElementById('tc-loading-icon');if(ic){ic.style.background='transparent';ic.innerHTML='<img src="/worksheets/libreda-icon.svg" alt="Libreda V1" width="48" height="48" style="display:block;width:100%;height:100%;">';}}</script>
   <div style="display:flex;gap:5px;align-items:center;" id="tc-loading-dots">
     <span style="width:6px;height:6px;border-radius:50%;background:var(--accent,#8ab4f8);animation:tc-bounce .9s ease-in-out infinite;animation-delay:0s;display:inline-block;"></span>
     <span style="width:6px;height:6px;border-radius:50%;background:var(--accent,#8ab4f8);animation:tc-bounce .9s ease-in-out infinite;animation-delay:.15s;display:inline-block;opacity:.75;"></span>

@@ -2433,18 +2433,17 @@ body.ui-hidden #find-bar {
   gap: 10px;
 }
 [data-ui="beta"] .nt-logo-icon {
-  width: 48px !important;
-  height: 48px !important;
+  width: 54px !important;
+  height: 54px !important;
   border-radius: 14px !important;
-  background: var(--accent) !important;
-  color: #ffffff !important;
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 24%, transparent) !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24) !important;
 }
 [data-ui="beta"]:not([data-theme="light"]) .nt-logo-icon {
-  background: #303136 !important;
-  color: var(--accent) !important;
-  border: 1px solid var(--border);
-  box-shadow: none !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45) !important;
 }
 [data-ui="beta"] .nt-logo-text {
   font-size: 26px !important;

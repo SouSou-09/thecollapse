@@ -728,9 +728,9 @@ function isBetaUi() {
 // ======= ニュータブHTML (index.htmlデザイン準拠) =======
 function buildNewTabHTML(tabId) {
   const beta = isBetaUi();
-  const brandName = beta ? 'Libreda' : 'TheCollapse';
+  const brandName = beta ? 'Libreda V1' : 'TheCollapse';
   const brandIcon = beta
-    ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>'
+    ? '<img src="/worksheets/libreda-icon.svg" alt="Libreda V1" width="54" height="54" style="display:block;width:100%;height:100%;">'
     : '<svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>';
   return `
   <div class="newtab-page" id="nt-${tabId}">
