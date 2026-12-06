@@ -6,6 +6,7 @@
 <title>TheCollapse</title>
 <link rel="stylesheet" href="/worksheets/go.css">
 <link rel="stylesheet" href="/worksheets/devtools.css">
+<link rel="modulepreload" href="/baremux/index.mjs">
 <!-- deferでスクリプトの同期ブロックを防ぐ（uv.bundle.jsは1.6MBあるため必須） -->
 <script src="/worksheets/uv/uv.bundle.js" defer></script>
 <script src="/worksheets/uv/uv.config.js" defer></script>
@@ -57,6 +58,9 @@
 <!-- ======= タブストリップ（上部）======= -->
 <div id="tab-strip">
   <div id="tab-strip-list"></div>
+  <button id="tab-strip-reopen-btn" onclick="reopenClosedTab()" title="閉じたタブを復元 (Ctrl+Shift+T)" aria-label="閉じたタブを復元" disabled>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+  </button>
   <button id="tab-strip-new-btn" onclick="newTab()" title="新しいタブ">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
   </button>
@@ -87,6 +91,9 @@
 
   <!-- アドレスバー（中央・ピル型） -->
   <div id="address-bar-center" onclick="focusAddressInput()">
+    <button type="button" id="site-info-btn" data-panel-toggle="site" onclick="event.stopPropagation();toggleSitePanel()" title="サイト設定" aria-label="サイト設定">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+    </button>
     <input type="text" id="address-input" placeholder="検索またはURLを入力" onkeydown="onAddressKey(event)" onfocus="this.select()" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
   </div>
 
@@ -187,6 +194,52 @@
   <div class="ext-panel-note">今後のアップデートで拡張機能を追加予定</div>
 </div>
 
+<!-- ページ内検索バー（Chrome風） -->
+<div id="find-bar" role="search" aria-label="ページ内を検索">
+  <input type="text" id="find-input" placeholder="ページ内を検索..." autocomplete="off" spellcheck="false"
+         oninput="tcFindRun(this.value)" onkeydown="tcFindKey(event)">
+  <span id="find-count">0/0</span>
+  <button type="button" class="find-btn" onclick="tcFindStep(-1)" title="前を検索 (Shift+Enter)" aria-label="前を検索">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+  <button type="button" class="find-btn" onclick="tcFindStep(1)" title="次を検索 (Enter)" aria-label="次を検索">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+  </button>
+  <button type="button" class="find-btn" onclick="tcFindClose()" title="閉じる (Esc)" aria-label="検索を閉じる">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </button>
+</div>
+
+<!-- サイト別設定パネル（アドレスバー横から開く） -->
+<div id="site-panel">
+  <div class="ext-panel-header" style="justify-content:space-between;">
+    <span style="display:flex;align-items:center;gap:8px;min-width:0;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span id="site-panel-host" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">サイト設定</span>
+    </span>
+    <button type="button" class="panel-close-btn" onclick="closeAllPanels()" title="閉じる" aria-label="閉じる">✕</button>
+  </div>
+  <div class="mo-divider"></div>
+  <button type="button" class="ext-row" id="site-adblock-row" onclick="toggleSiteAdblock()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    <span class="ext-row-name">このサイトで広告ブロック</span>
+    <span class="ext-switch" id="site-adblock-switch"></span>
+  </button>
+  <div class="site-ua-section">
+    <div class="site-ua-label">表示モード（PC / スマホ）</div>
+    <div class="ck-seg" id="site-ua-seg">
+      <button type="button" data-ua="auto" onclick="setSiteUaMode('auto')">自動</button>
+      <button type="button" data-ua="desktop" onclick="setSiteUaMode('desktop')">PC版</button>
+      <button type="button" data-ua="mobile" onclick="setSiteUaMode('mobile')">スマホ版</button>
+    </div>
+  </div>
+  <div class="mo-divider"></div>
+  <button type="button" class="ext-row" id="site-clear-cookie-btn" onclick="deleteCookiesForSite()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+    <span class="ext-row-name">このサイトのCookieを削除</span>
+  </button>
+</div>
+
 <!-- Cookieパネル（サイト別に保存する/しないを選ぶ） -->
 <div id="cookie-panel">
   <div class="ext-panel-header" style="justify-content:space-between;">
@@ -236,6 +289,14 @@
   <button class="mo-item" onclick="reloadTab();toggleMoreOptions()">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
     ページを更新
+  </button>
+  <button class="mo-item" onclick="closeAllPanels();tcFindOpen()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    ページ内を検索 (Ctrl+F)
+  </button>
+  <button class="mo-item" onclick="closeAllPanels();reopenClosedTab()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+    閉じたタブを復元
   </button>
   <div class="mo-divider"></div>
   <button class="mo-item" data-panel-toggle="bookmark" onclick="event.stopPropagation();openSinglePanel('bookmark')">

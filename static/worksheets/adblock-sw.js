@@ -10,23 +10,62 @@
    読み込み順: adblock-rules.js → このファイル
    ===================================================================== */
 (function () {
-  var CACHE = 'tc-ext-v1', KEY = '/__tc_adblock';
-  var enabled = true, loaded = false;
+  var CACHE = 'tc-ext-v1', KEY = '/__tc_adblock', ALLOW_KEY = '/__tc_adblock_allow';
+  var enabled = true, disabledHosts = [], loaded = false;
+
+  function normHost(h) { return String(h || '').toLowerCase().replace(/^www\./, ''); }
+  function hostDisabled(url) {
+    if (!disabledHosts.length || !url) return false;
+    try {
+      var h = normHost(new URL(String(url)).hostname);
+      for (var i = 0; i < disabledHosts.length; i++) {
+        var d = disabledHosts[i];
+        if (h === d || h.endsWith('.' + d)) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  async function fromDisabledPage(event, cfg) {
+    if (!disabledHosts.length) return false;
+    var ref = event.request.referrer || '';
+    if (ref.indexOf(self.location.origin + cfg.prefix) === 0 && hostDisabled(decodeTarget(ref, cfg))) return true;
+    try {
+      var client = event.clientId ? await self.clients.get(event.clientId) : null;
+      if (client && client.url && client.url.indexOf(self.location.origin + cfg.prefix) === 0) {
+        return hostDisabled(decodeTarget(client.url, cfg));
+      }
+    } catch (e) {}
+    return false;
+  }
 
   async function load() {
     try {
       var c = await caches.open(CACHE);
       var r = await c.match(KEY);
       if (r) enabled = (await r.text()) !== '0';
+      var a = await c.match(ALLOW_KEY);
+      if (a) {
+        var arr = JSON.parse(await a.text());
+        if (Array.isArray(arr)) disabledHosts = arr.map(normHost).filter(Boolean);
+      }
     } catch (e) {}
     loaded = true;
   }
   self.addEventListener('message', function (e) {
     var d = e.data;
     if (!d || d.type !== 'tc-adblock') return;
-    enabled = !!d.enabled; loaded = true;
+    enabled = !!d.enabled;
+    if (Array.isArray(d.disabledHosts)) {
+      disabledHosts = d.disabledHosts.map(normHost).filter(Boolean);
+    }
+    loaded = true;
     var p = caches.open(CACHE)
-      .then(function (c) { return c.put(KEY, new Response(enabled ? '1' : '0')); })
+      .then(function (c) {
+        return Promise.all([
+          c.put(KEY, new Response(enabled ? '1' : '0')),
+          c.put(ALLOW_KEY, new Response(JSON.stringify(disabledHosts))),
+        ]);
+      })
       .catch(function () {});
     if (e.waitUntil) e.waitUntil(p);
   });
@@ -112,17 +151,19 @@
       var isNestedFrame = dest === 'iframe' || dest === 'frame';
       if ((!isTopDoc && !isNestedFrame) || refInProxy || (isNestedFrame && !refIsApp)) {
         var target = decodeTarget(req.url, cfg);
-        if (target && self.TC_AD_RULES.urlBlocked(target) && !isYoutubeHost(target) && !(await fromYoutubePage(event, cfg))) {
+        if (target && self.TC_AD_RULES.urlBlocked(target) &&
+            !isYoutubeHost(target) && !(await fromYoutubePage(event, cfg)) &&
+            !hostDisabled(target) && !(await fromDisabledPage(event, cfg))) {
           return blockedResponse(dest);
         }
       }
     }
     var res = await run();
     try {
-      // YouTube のページには非表示CSSを入れない。プレーヤー本体(#movie_player)に付く
-      // "ad-created" クラスが [class*=" ad-"] に一致し、映像欄ごと display:none になる。
+      // YouTube のページおよびサイト別許可リストのページには非表示CSSを入れない
+      var pageTarget = inProxy ? decodeTarget(req.url, cfg) : null;
       if (inProxy && (dest === 'document' || dest === 'iframe' || dest === 'frame') && res && res.status === 200 && isHtml(res) &&
-          !isYoutubeHost(decodeTarget(req.url, cfg))) {
+          !isYoutubeHost(pageTarget) && !hostDisabled(pageTarget)) {
         var text = await res.text();
         var headers = new Headers(res.headers);
         headers.delete('content-length');

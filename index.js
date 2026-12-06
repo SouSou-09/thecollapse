@@ -4,6 +4,7 @@ import express from "express";
 import compression from "compression";
 import { createServer, Agent as HttpAgent } from "node:http";
 import { Agent as HttpsAgent } from "node:https";
+import { lookup as dnsLookup } from "node:dns";
 import { uvPath } from "@titaniumnetwork-dev/ultraviolet";
 import dotenv from "dotenv";
 import { fileURLToPath } from "url";
@@ -48,6 +49,41 @@ class UpgradeHttpsAgent extends HttpsAgent {
     return super.addRequest(req, opts);
   }
 }
+// 上流向け DNS ルックアップキャッシュ（初回接続の DNS 解決待ちを短縮・60秒TTL・最大500件）
+const DNS_CACHE_TTL_MS = 60_000;
+const DNS_CACHE_MAX = 500;
+const _dnsCache = new Map();
+function cachedDnsLookup(hostname, options, callback) {
+  if (typeof options === "function") {
+    callback = options;
+    options = {};
+  }
+  const opts = typeof options === "number" ? { family: options } : (options || {});
+  const family = opts.family || 0;
+  const wantAll = !!opts.all;
+  const key = `${hostname}|${family}|${wantAll ? 1 : 0}`;
+  const hit = _dnsCache.get(key);
+  const now = Date.now();
+  if (hit && hit.exp > now) {
+    if (wantAll) return process.nextTick(callback, null, hit.value.map((r) => ({ ...r })));
+    return process.nextTick(callback, null, hit.value.address, hit.value.family);
+  }
+  dnsLookup(hostname, opts, (err, address, fam) => {
+    if (!err) {
+      if (_dnsCache.size >= DNS_CACHE_MAX) {
+        const firstKey = _dnsCache.keys().next().value;
+        if (firstKey !== undefined) _dnsCache.delete(firstKey);
+      }
+      _dnsCache.set(key, {
+        exp: Date.now() + DNS_CACHE_TTL_MS,
+        value: wantAll ? address.map((r) => ({ ...r })) : { address, family: fam },
+      });
+    }
+    if (wantAll) return callback(err, address);
+    return callback(err, address, fam);
+  });
+}
+
 const bare = createBareServer("/bare/", {
   httpAgent: new UpgradeHttpAgent({
     keepAlive: true,
@@ -55,6 +91,7 @@ const bare = createBareServer("/bare/", {
     maxSockets: 128,
     maxFreeSockets: 32,
     scheduling: "lifo",
+    lookup: cachedDnsLookup,
   }),
   httpsAgent: new UpgradeHttpsAgent({
     keepAlive: true,
@@ -62,6 +99,7 @@ const bare = createBareServer("/bare/", {
     maxSockets: 128,
     maxFreeSockets: 32,
     scheduling: "lifo",
+    lookup: cachedDnsLookup,
   }),
 });
 const app = express();
@@ -272,9 +310,35 @@ app.get("/sw.js", (req, res) => {
     join(publicPath, "worksheets/adblock-sw.js"),
   ]);
 });
-app.use(express.static(publicPath));
-app.use("/worksheets/uv/", express.static(uv1Path));
-app.use("/uv/", express.static(uv1Path));
+// 事前DNS解決（ニュータブのショートカットホバー時等に呼び、初回読み込みを短縮）
+const PRECONNECT_HOST_RE = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
+app.get("/api/preconnect", (req, res) => {
+  const host = String(req.query.host || "").trim().toLowerCase();
+  if (!PRECONNECT_HOST_RE.test(host) || host === "localhost" || host.endsWith(".local")) {
+    return res.status(204).end();
+  }
+  cachedDnsLookup(host, { family: 0 }, () => {});
+  res.setHeader("Cache-Control", "no-store");
+  return res.status(204).end();
+});
+
+const appStaticOpts = {
+  etag: true,
+  setHeaders(res, filePath) {
+    if (/\.(html?|json)$/i.test(filePath) || /sw\.js$/i.test(filePath)) {
+      res.setHeader("Cache-Control", "no-cache");
+    } else {
+      res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=3600");
+    }
+  },
+};
+const vendorStaticOpts = {
+  etag: true,
+  maxAge: "1d",
+};
+app.use(express.static(publicPath, appStaticOpts));
+app.use("/worksheets/uv/", express.static(uv1Path, vendorStaticOpts));
+app.use("/uv/", express.static(uv1Path, vendorStaticOpts));
 
 // XR V1（UV V3ベースエンジン）を /xr1-service/ で配信。
 // 既存の /service/（v1.0.11・static/uv1 に退避済み）はそのまま維持。
@@ -325,9 +389,9 @@ for (const kind of ["client", "handler", "sw"]) {
     res.sendFile(join(uvPath, `uv.${kind}.js.map`));
   });
 }
-app.use("/xr1/", express.static(xr1CustomPath));
-app.use("/xr1/", express.static(uvPath));
-app.use("/baremux/", express.static(baremuxPath));
+app.use("/xr1/", express.static(xr1CustomPath, appStaticOpts));
+app.use("/xr1/", express.static(uvPath, vendorStaticOpts));
+app.use("/baremux/", express.static(baremuxPath, vendorStaticOpts));
 
 // bare v2 / v3 のHTTPリクエストで x-bare-headers（分割された x-bare-headers-0, -1 ... 含む）に
 // host が無い場合はサーバー側で補完し、また accept-encoding を gzip, deflate に正規化する。

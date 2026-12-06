@@ -17,6 +17,51 @@ self.addEventListener('activate', (event) => {
   event.waitUntil((async () => { try { await self.clients.claim(); } catch (e) {} })());
 });
 
+// ── サイト別 User-Agent 切替（PC版 / スマホ版） ──
+const SITE_UA_CACHE = 'tc-ext-v1';
+const SITE_UA_KEY = '/__tc_site_ua';
+const UA_DESKTOP = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const UA_MOBILE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Mobile/15E148 Safari/604.1';
+let _siteUaModes = {};
+let _siteUaLoaded = false;
+
+async function loadSiteUaModes() {
+  if (_siteUaLoaded) return;
+  try {
+    const c = await caches.open(SITE_UA_CACHE);
+    const r = await c.match(SITE_UA_KEY);
+    if (r) {
+      const parsed = JSON.parse(await r.text());
+      if (parsed && typeof parsed === 'object') _siteUaModes = parsed;
+    }
+  } catch (e) {}
+  _siteUaLoaded = true;
+}
+
+function getSiteUaOverride(hostname) {
+  if (!hostname || !_siteUaModes) return null;
+  const h = String(hostname).toLowerCase().replace(/^www\./, '');
+  for (const [k, mode] of Object.entries(_siteUaModes)) {
+    const d = String(k).toLowerCase().replace(/^www\./, '');
+    if (h === d || h.endsWith('.' + d)) {
+      if (mode === 'desktop') return UA_DESKTOP;
+      if (mode === 'mobile') return UA_MOBILE;
+    }
+  }
+  return null;
+}
+
+self.addEventListener('message', (e) => {
+  const d = e.data;
+  if (!d || d.type !== 'tc-site-ua') return;
+  _siteUaModes = (d.modes && typeof d.modes === 'object') ? d.modes : {};
+  _siteUaLoaded = true;
+  const p = caches.open(SITE_UA_CACHE)
+    .then((c) => c.put(SITE_UA_KEY, new Response(JSON.stringify(_siteUaModes))))
+    .catch(() => {});
+  if (e.waitUntil) e.waitUntil(p);
+});
+
 const STRIP_SEC_RESPONSE_HEADERS = [
   'content-security-policy',
   'content-security-policy-report-only',
@@ -151,6 +196,18 @@ xr.on('request', (event) => {
         ? navigator.languages.join(',')
         : navigator.language;
       h['accept-language'] = langs;
+    }
+
+    const uaOverride = getSiteUaOverride(targetUrl.hostname);
+    if (uaOverride) {
+      h['user-agent'] = uaOverride;
+      if (uaOverride === UA_DESKTOP) {
+        h['sec-ch-ua-mobile'] = '?0';
+        h['sec-ch-ua-platform'] = '"Windows"';
+      } else if (uaOverride === UA_MOBILE) {
+        h['sec-ch-ua-mobile'] = '?1';
+        h['sec-ch-ua-platform'] = '"iOS"';
+      }
     }
   } catch (e) {}
 });
@@ -437,6 +494,7 @@ async function handleRequest(event) {
         if (pot.request) proxied = { request: pot.request };
       }
     } catch (e) {}
+    if (!_siteUaLoaded) await loadSiteUaModes();
     const ytDiag = self.TCYtDiag.begin(proxied.request, remote, potNote);
     let res = await self.TCAdblock.wrap(
       proxied,
